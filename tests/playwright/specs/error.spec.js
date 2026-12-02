@@ -1,40 +1,26 @@
-import { test, expect } from '@playwright/test';
 import {
-	auth,
-	clearInstallerQueues,
+	test,
+	expect,
 	SELECTORS,
-	navigateToOnboarding,
-	resetOnboardingState,
+	loginAndNavigateToOnboarding,
+	assertClearedOnboardingRuntime,
 } from '../helpers/index.js';
-import { installOnboardingAiMocks } from '../helpers/mock-ai-platform.js';
 
 const PROMPT = 'A bakery in Rome';
 
 const GENERATION_ERROR_MESSAGE =
 	'Something went wrong during site generation. Please try again.';
 
-/**
- * Error: failed generate API → error UI → Try again → recovery.
- * @see docs/onboarding-and-editor-chat-tests.md (test #4)
- */
-test.describe( 'Onboarding error handling', () => {
-	test.describe.configure( { timeout: 180 * 1000 } );
-
-	test.beforeAll( async () => {
-		await resetOnboardingState();
-	} );
-
-	test.afterAll( async () => {
-		await clearInstallerQueues();
-	} );
-
-	test.beforeEach( async ( { page } ) => {
-		await installOnboardingAiMocks( page, { failGenerateOnce: true } );
-		await auth.loginToWordPress( page );
-		await navigateToOnboarding( page );
-	} );
+test.describe( 'Onboarding error handling', { tag: '@env-local' }, () => {
+	test.describe.configure( { timeout: 240 * 1000 } );
 
 	test( 'shows an error after a failed API call and recovers via Try again', async ( { page } ) => {
+		const tracker = await loginAndNavigateToOnboarding( page, {
+			auditOptions: { failGenerateOnce: true, expectAppClear: true },
+		} );
+
+		await assertClearedOnboardingRuntime( page );
+
 		await page.locator( SELECTORS.onboardingPromptInput ).fill( PROMPT );
 		await page.locator( SELECTORS.onboardingBuildNow ).click();
 
@@ -48,11 +34,14 @@ test.describe( 'Onboarding error handling', () => {
 		await tryAgain.click();
 
 		await expect(
-			page.getByRole( 'button', { name: /Site generation — 7\/7 complete/ } )
+			page.getByRole( 'button', { name: /Site generation — 7\/7 complete/ } ),
 		).toBeVisible( { timeout: 90_000 } );
 
 		await expect(
-			page.getByRole( 'button', { name: /Customize your site/i } )
+			page.getByRole( 'button', { name: /Customize your site/i } ),
 		).toBeVisible( { timeout: 90_000 } );
+
+		await tracker.waitForSettled();
+		expect( tracker.counts.appClear ).toBe( 1 );
 	} );
 } );
