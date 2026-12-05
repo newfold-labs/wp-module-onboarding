@@ -17,7 +17,7 @@ updated: 2026-10-13
 
 - **PHPUnit in wp-env:** `npm run test:unit` (runs `tests/phpunit` through `wp-env`; `.wp-env.json` sets the tests MySQL port 33306).
 - **Codeception wpunit:** `composer run test`, `composer run test-coverage`. Tests are in `tests/wpunit/` and need `.env.testing` (copy `.env.testing.example`).
-- **Playwright:** `tests/playwright/` holds the end-to-end smoke spec and helpers. In CI these run inside brand plugins through `brand-plugin-test-playwright.yml` (PRs to `main`, `main-networksolutions`, `v3`).
+- **Playwright:** `tests/playwright/` holds seven onboarding UI flows and shared helpers. Every case is tagged `@env-local` on its `test.describe` and must run only against a disposable local WordPress instance (wp-env or an equivalent host project with `PLUGIN_DIR` pointing at the plugin host root). There is no `@env-any` or `@env-remote` coverage in this module; Bluehost Playground and deploy jobs continue to run only the parent plugin’s `@env-any` project, so merging these tags does not add remote Playwright coverage automatically. When the Bluehost Playwright harness loads this module, the project name is `newfold-labs/wp-module-onboarding` and specs live under `tests/playwright/specs/`.
 
 ## Build
 
@@ -46,3 +46,5 @@ Keep `package.json` and `bootstrap.php` versions in sync; the PHP side looks for
 2. Run `composer run lint`, `npm run lint:js`, and the relevant tests before committing.
 3. Rebuild with `npm run build` when frontend files change and commit the build output per the release process.
 4. When changing dependencies, update [dependencies.md](dependencies.md). When changing routes, options, or flows, update [rest-api.md](rest-api.md), [data-and-options.md](data-and-options.md), or [architecture.md](architecture.md).
+
+The local Playwright fixtures verify the CLI/browser installation identity before mutations, capture the incoming database, and restore it together with the original plugin/theme inventory. SQL recovery files are retained if restoration fails. A temporary cron lease prevents background jobs from racing the fixture; it is removed by restoring the captured database. AI intake and SSE are simulated, and the stream advances past `sitegen_started` only after the real `app/clear` response. Publishing and the Site Editor content check remain real. Remote AI/reporting/telemetry are isolated, while unexpected WordPress mutations and failed publishing requests fail the test.
