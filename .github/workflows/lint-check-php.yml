@@ -28,8 +28,8 @@ jobs:
     name: Run PHP Code Sniffer
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      pull-requests: read
+      contents: read         # Required to clone the repository for actions/checkout.
+      pull-requests: read    # Required for get-diff-action to resolve the merge base on pull_request events.
     timeout-minutes: 30
     steps:
 
