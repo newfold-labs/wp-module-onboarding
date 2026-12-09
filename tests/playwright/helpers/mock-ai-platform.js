@@ -30,6 +30,11 @@ function assertParams( params, allowed = [] ) {
 	}
 }
 
+/** Same-origin admin-ajax POSTs from core/host plugins during wp-admin load (not onboarding REST). */
+function isPermittedAdminAjaxMutation( url, method ) {
+	return method === 'POST' && url.pathname.endsWith( '/admin-ajax.php' );
+}
+
 export function createOnboardingRequestTracker( options = {} ) {
 	const counts = { onboardingDocuments: 0, appStart: 0, appClear: 0, appComplete: 0,
 		handshake: 0, intake: 0, generate: 0, migrationConnect: 0, reportPublished: 0,
@@ -232,8 +237,11 @@ export async function installOnboardingAudit( page, options = {} ) {
 				return route.fulfill( { status: 204 } );
 			}
 			if ( ! path ) {
-				if ( method !== 'GET' && ! url.pathname.endsWith( '/wp-login.php' ) &&
-					! ( url.pathname.endsWith( '/admin-ajax.php' ) && request.postData()?.includes( 'action=heartbeat' ) ) ) {
+				if (
+					method !== 'GET' &&
+					! url.pathname.endsWith( '/wp-login.php' ) &&
+					! isPermittedAdminAjaxMutation( url, method )
+				) {
 					throw new Error( 'Unexpected non-REST mutation' );
 				}
 				return route.continue();
