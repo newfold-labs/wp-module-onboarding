@@ -1,39 +1,19 @@
-import { test, expect } from '@playwright/test';
-import {
-	auth,
-	clearInstallerQueues,
-	navigateToOnboarding,
-	resetOnboardingState,
-} from '../helpers/index.js';
-import { installOnboardingAiMocks } from '../helpers/mock-ai-platform.js';
+import { test, expect, loginAndNavigateToOnboarding } from '../helpers/index.js';
 import { submitPromptAndWaitForPublishReady } from '../helpers/onboarding-flow.js';
 import { PUBLISH_MARKER_TEXT } from '../fixtures/sitegen-sse.js';
 
 const PROMPT = 'A bakery in Rome';
 
-/**
- * Result: after mocked generation + publish, Site Editor opens with generated content.
- * @see docs/onboarding-and-editor-chat-tests.md (test #3)
- */
-test.describe( 'Onboarding result', () => {
-	test.describe.configure( { timeout: 180 * 1000 } );
-
-	test.beforeAll( async () => {
-		await resetOnboardingState();
-	} );
-
-	test.afterAll( async () => {
-		await clearInstallerQueues();
-	} );
-
-	test.beforeEach( async ( { page } ) => {
-		await installOnboardingAiMocks( page, { withPublishableHomePage: true } );
-		await auth.loginToWordPress( page );
-		await navigateToOnboarding( page );
-	} );
+test.describe( 'Onboarding result', { tag: '@env-local' }, () => {
+	test.describe.configure( { timeout: 240 * 1000 } );
 
 	test( 'publishing redirects to Site Editor with generated content', async ( { page } ) => {
-		await submitPromptAndWaitForPublishReady( page, PROMPT );
+		const tracker = await loginAndNavigateToOnboarding( page, {
+			auditOptions: { withPublishableHomePage: true, expectAppClear: true },
+		} );
+
+		await submitPromptAndWaitForPublishReady( page, PROMPT, tracker );
+		expect( tracker.counts.appClear ).toBe( 1 );
 
 		await page.getByRole( 'button', { name: /Customize your site/i } ).click();
 
