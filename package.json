@@ -56,6 +56,6 @@
 		"canvas-confetti": "^1.9.4",
 		"lucide-react": "^1.88.0",
 		"motion": "^15.0.1",
-		"posthog-js": "^1.457.11"
+		"posthog-js": "^1.457.14"
 	}
 }
