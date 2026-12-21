@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "91347cc2c94e3b5ad9803873d7166127",
+    "content-hash": "83921b1997bfd70f64d83a066639fb8f",
     "packages": [
         {
             "name": "doctrine/inflector",
@@ -1039,16 +1039,16 @@
         },
         {
             "name": "wp-cli/wp-config-transformer",
-            "version": "v1.4.8",
+            "version": "v1.4.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-cli/wp-config-transformer.git",
-                "reference": "9627eacc7e8c78f31c70b1fbf2507c3e539ceac3"
+                "reference": "8083e795014305967940514bf55cf8d96222c7b2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-cli/wp-config-transformer/zipball/9627eacc7e8c78f31c70b1fbf2507c3e539ceac3",
-                "reference": "9627eacc7e8c78f31c70b1fbf2507c3e539ceac3",
+                "url": "https://api.github.com/repos/wp-cli/wp-config-transformer/zipball/8083e795014305967940514bf55cf8d96222c7b2",
+                "reference": "8083e795014305967940514bf55cf8d96222c7b2",
                 "shasum": ""
             },
             "require": {
@@ -1082,9 +1082,9 @@
             "homepage": "https://github.com/wp-cli/wp-config-transformer",
             "support": {
                 "issues": "https://github.com/wp-cli/wp-config-transformer/issues",
-                "source": "https://github.com/wp-cli/wp-config-transformer/tree/v1.4.8"
+                "source": "https://github.com/wp-cli/wp-config-transformer/tree/v1.4.9"
             },
-            "time": "2026-11-18T09:05:30+00:00"
+            "time": "2026-12-14T17:14:24+00:00"
         },
         {
             "name": "wp-forge/collection",
