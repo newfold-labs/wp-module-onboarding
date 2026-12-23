@@ -54,7 +54,7 @@
 		"@wordpress/plugins": "^8.2.0",
 		"@wordpress/url": "^5.4.1",
 		"canvas-confetti": "^1.9.4",
-		"lucide-react": "^1.91.0",
+		"lucide-react": "^1.94.0",
 		"motion": "^15.0.2",
 		"posthog-js": "^1.466.2"
 	}
